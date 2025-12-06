@@ -1,0 +1,8 @@
+{
+  "name": "【目】(Eye)",
+  "description": "視覚障害および緑内障予備軍のためのマルチモーダルAIパートナー。Gemini 3を活用し、リアルタイムの視覚補助と将来への備えをサポートします。",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
