@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { GoogleGenAI } from '@google/genai';
-import { Camera, RefreshCw, Volume2, StopCircle, Search } from 'lucide-react';
+import { GoogleGenAI, Type } from '@google/genai';
+import { Camera, RefreshCw, Volume2, StopCircle, Search, Mic } from 'lucide-react';
 import { blobToBase64 } from '../utils/audioUtils';
 import { Language } from '../types';
 import { getSystemPrompt, strings } from '../utils/localization';
@@ -22,6 +22,11 @@ const SnapshotReader: React.FC<SnapshotReaderProps> = ({ apiKey, speak, stopSpea
 
   // Waiting companion interval ref
   const waitingIntervalRef = useRef<number | null>(null);
+
+  // Voice Command Refs
+  const commandMediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const commandIntervalRef = useRef<number | null>(null);
+  const isListeningRef = useRef(false);
 
   const handleSpeak = (text: string) => {
     setIsReading(true);
@@ -56,12 +61,19 @@ const SnapshotReader: React.FC<SnapshotReaderProps> = ({ apiKey, speak, stopSpea
   const startCamera = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: 'environment' } }
+        video: { facingMode: { ideal: 'environment' } },
+        audio: true // Request audio for voice commands
       });
       if (videoRef.current) {
-        videoRef.current.srcObject = stream;
+        // Use only video track for the video element
+        const videoTrack = stream.getVideoTracks()[0];
+        const mediaStream = new MediaStream([videoTrack]);
+        videoRef.current.srcObject = mediaStream;
         await videoRef.current.play();
         setStreamActive(true);
+        
+        // Start voice command loop using the audio track
+        startVoiceCommandLoop(stream);
       }
     } catch (e) {
       console.error("Camera error", e);
@@ -70,8 +82,87 @@ const SnapshotReader: React.FC<SnapshotReaderProps> = ({ apiKey, speak, stopSpea
     }
   };
 
+  const startVoiceCommandLoop = (stream: MediaStream) => {
+      // Create a separate recorder for commands
+      if (commandIntervalRef.current) clearInterval(commandIntervalRef.current);
+      isListeningRef.current = true;
+
+      // Check loop every 2.5 seconds
+      commandIntervalRef.current = window.setInterval(async () => {
+          if (!isListeningRef.current || isProcessing || imagePreview) return;
+          
+          try {
+              const mediaRecorder = new MediaRecorder(stream);
+              const chunks: Blob[] = [];
+              
+              mediaRecorder.ondataavailable = (e) => {
+                  if (e.data.size > 0) chunks.push(e.data);
+              };
+
+              mediaRecorder.onstop = async () => {
+                  if (!isListeningRef.current || isProcessing || imagePreview) return;
+                  const blob = new Blob(chunks, { type: 'audio/webm' });
+                  await checkVoiceCommand(blob);
+              };
+
+              mediaRecorder.start();
+              setTimeout(() => {
+                  if (mediaRecorder.state === 'recording') mediaRecorder.stop();
+              }, 1500); // Record for 1.5s
+          } catch (e) {
+              console.error("Voice command loop error", e);
+          }
+      }, 3000);
+  };
+
+  const stopVoiceCommandLoop = () => {
+      isListeningRef.current = false;
+      if (commandIntervalRef.current) {
+          clearInterval(commandIntervalRef.current);
+          commandIntervalRef.current = null;
+      }
+  };
+
+  const checkVoiceCommand = async (audioBlob: Blob) => {
+      try {
+          const base64Audio = await blobToBase64(audioBlob);
+          const ai = new GoogleGenAI({ apiKey });
+          
+          const response = await ai.models.generateContent({
+              model: 'gemini-2.5-flash',
+              contents: {
+                  parts: [
+                      { inlineData: { mimeType: 'audio/webm', data: base64Audio } },
+                      { text: `Detect if user wants to take a photo. Keywords: Read, Photo, Snap, 撮って, 読んで, 撮影. Return JSON: { "take_photo": boolean }` }
+                  ]
+              },
+              config: {
+                  responseMimeType: "application/json",
+                  responseSchema: {
+                      type: Type.OBJECT,
+                      properties: {
+                          take_photo: { type: Type.BOOLEAN }
+                      }
+                  }
+              }
+          });
+
+          const result = JSON.parse(response.text || '{}');
+          if (result.take_photo) {
+              console.log("Voice Command Detected: Take Photo");
+              stopVoiceCommandLoop(); // Stop listening while processing
+              takeSnapshot();
+          }
+
+      } catch (e) {
+          // Ignore errors in loop
+      }
+  };
+
   const takeSnapshot = async () => {
     if (!videoRef.current) return;
+    
+    stopVoiceCommandLoop();
     
     const canvas = document.createElement('canvas');
     canvas.width = videoRef.current.videoWidth;
@@ -149,7 +240,15 @@ const SnapshotReader: React.FC<SnapshotReaderProps> = ({ apiKey, speak, stopSpea
     setImagePreview(null);
     setAnalysis("");
     handleStopSpeak();
-    if (!streamActive) startCamera();
+    // Restart camera if needed
+    if (!streamActive) {
+        startCamera();
+    } else {
+        // Resume voice loop if we have the stream
+         // Actually simpler to just restart entire camera flow to ensure consistency
+         // But stream might be closed. Let's just re-init startCamera to be safe
+         startCamera();
+    }
   };
 
   React.useEffect(() => {
@@ -158,6 +257,7 @@ const SnapshotReader: React.FC<SnapshotReaderProps> = ({ apiKey, speak, stopSpea
         const stream = videoRef.current?.srcObject as MediaStream;
         stream?.getTracks().forEach(t => t.stop());
         handleStopSpeak();
+        stopVoiceCommandLoop();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -187,10 +287,18 @@ const SnapshotReader: React.FC<SnapshotReaderProps> = ({ apiKey, speak, stopSpea
                 className="absolute inset-0 flex items-end justify-center pb-12 bg-transparent z-10"
                 aria-label="Take Photo"
             >
-                <div className="bg-eye-yellow rounded-full p-8 border-4 border-white shadow-lg active:scale-95 transition-transform flex flex-col items-center">
-                    <Camera size={64} className="text-black" />
-                    <div className="mt-2 text-black font-bold text-sm bg-eye-yellow px-2 rounded">
-                        + Web Search
+                <div className="relative">
+                    {/* Visual indicator for voice listening */}
+                    <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 flex items-center gap-2 text-eye-yellow opacity-80 animate-pulse">
+                         <Mic size={20} />
+                         <span className="text-sm font-bold bg-black/50 px-2 rounded">Listening...</span>
+                    </div>
+
+                    <div className="bg-eye-yellow rounded-full p-8 border-4 border-white shadow-lg active:scale-95 transition-transform flex flex-col items-center">
+                        <Camera size={64} className="text-black" />
+                        <div className="mt-2 text-black font-bold text-sm bg-eye-yellow px-2 rounded">
+                            + Web Search
+                        </div>
                     </div>
                 </div>
             </button>

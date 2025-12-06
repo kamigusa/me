@@ -31,6 +31,11 @@ interface LocalizedStrings {
   simNormal: string;
   // Waiting/Loading fillers
   waitingPhrases: string[];
+  // Future Prep
+  sources: string;
+  // Splash
+  splashTap: string;
+  splashLoading: string;
 }
 
 export const strings: Record<Language, LocalizedStrings> = {
@@ -40,7 +45,7 @@ export const strings: Record<Language, LocalizedStrings> = {
     liveAssistStart: "Live Eye. General mode.",
     liveStreetStart: "Street mode. I will watch for traffic and obstacles.",
     liveCookingStart: "Cooking mode. I will watch ingredients and safety.",
-    snapshotReadStart: "Reading mode. I will read fine print.",
+    snapshotReadStart: "Reading mode. Hold the item and say 'Read' or 'Snap' to take a photo. Or tap the screen.",
     futurePrepStart: "Future Prep.",
     audioPlayerStart: "Audio Player. Relax your eyes.",
     glaucomaSimStart: "Glaucoma Simulation. Experience future vision changes.",
@@ -67,7 +72,10 @@ export const strings: Record<Language, LocalizedStrings> = {
         "Analyzing the image... Just a moment longer.",
         "Take a deep breath. Inhale... Exhale...",
         "I'm checking the details carefully for you."
-    ]
+    ],
+    sources: "Sources",
+    splashTap: "Tap to Start",
+    splashLoading: "Initializing Voice...",
   },
   ja: {
     homeIntro: "こんにちは。画面中央の目のアイコンをタッチしてください。ダブルタップで通常モード。または長押しして「散歩」「買い物」「シミュレーション」と言ってください。",
@@ -75,7 +83,7 @@ export const strings: Record<Language, LocalizedStrings> = {
     liveAssistStart: "ライブアイ。通常モード。",
     liveStreetStart: "外出モード。信号、車、足元を注意深く見ます。",
     liveCookingStart: "料理モード。手元や火の元を確認します。",
-    snapshotReadStart: "読むモード。賞味期限や成分表示を読みます。",
+    snapshotReadStart: "読むモード。対象をカメラに向けて「読んで」または「撮って」と言ってください。画面タップでも撮影できます。",
     futurePrepStart: "未来への準備。",
     audioPlayerStart: "オーディオプレイヤー。目を休めましょう。",
     glaucomaSimStart: "緑内障シミュレーション。視野の変化を体験します。",
@@ -102,7 +110,10 @@ export const strings: Record<Language, LocalizedStrings> = {
         "今日の豆知識。まばたきは目の乾燥を防ぐのに効果的ですよ。",
         "一生懸命読んでいます。もう少しお待ちください。",
         "ネットワークの向こうで解析中です。今日はどんな一日ですか？"
-    ]
+    ],
+    sources: "情報源",
+    splashTap: "画面をタッチして起動",
+    splashLoading: "音声を準備しています...",
   },
   es: {
     homeIntro: "Bienvenido. Toque el icono del ojo en el centro. Toque dos veces para visión general. O diga 'Caminar', 'Simulación'.",
@@ -110,7 +121,7 @@ export const strings: Record<Language, LocalizedStrings> = {
     liveAssistStart: "Modo General.",
     liveStreetStart: "Modo Calle.",
     liveCookingStart: "Modo Cocina.",
-    snapshotReadStart: "Modo Lectura.",
+    snapshotReadStart: "Modo Lectura. Diga 'Leer' o 'Foto' para capturar.",
     futurePrepStart: "Preparación.",
     audioPlayerStart: "Reproductor de audio.",
     glaucomaSimStart: "Simulación de Glaucoma.",
@@ -137,7 +148,10 @@ export const strings: Record<Language, LocalizedStrings> = {
         "Estoy analizando la imagen con cuidado.",
         "¿Sabías que parpadear ayuda a hidratar los ojos?",
         "Un momento, estoy pensando."
-    ]
+    ],
+    sources: "Fuentes",
+    splashTap: "Toque para comenzar",
+    splashLoading: "Iniciando voz...",
   },
   zh: {
     homeIntro: "欢迎。请触摸屏幕中央的眼睛图标。双击进入通用模式。或长按说“走路”、“模拟”。",
@@ -145,7 +159,7 @@ export const strings: Record<Language, LocalizedStrings> = {
     liveAssistStart: "通用模式。",
     liveStreetStart: "街道模式。",
     liveCookingStart: "烹饪模式。",
-    snapshotReadStart: "阅读模式。",
+    snapshotReadStart: "阅读模式。请说“读一下”或“拍照”。",
     futurePrepStart: "未来准备。",
     audioPlayerStart: "音频播放器。",
     glaucomaSimStart: "青光眼模拟。",
@@ -172,7 +186,10 @@ export const strings: Record<Language, LocalizedStrings> = {
         "正在仔细分析图像，请稍候。",
         "你知道吗？眨眼有助于保持眼睛湿润。",
         "马上就好..."
-    ]
+    ],
+    sources: "来源",
+    splashTap: "点击开始",
+    splashLoading: "正在初始化语音...",
   },
   fr: {
     homeIntro: "Bienvenue. Touchez l'icône de l'œil au centre. Appuyez deux fois pour le mode général. Ou dites 'Marcher', 'Simulation'.",
@@ -180,7 +197,7 @@ export const strings: Record<Language, LocalizedStrings> = {
     liveAssistStart: "Mode général.",
     liveStreetStart: "Mode rue.",
     liveCookingStart: "Mode cuisine.",
-    snapshotReadStart: "Mode lecture.",
+    snapshotReadStart: "Mode lecture. Dites 'Lire' ou 'Photo' pour capturer.",
     futurePrepStart: "Préparation.",
     audioPlayerStart: "Lecteur audio.",
     glaucomaSimStart: "Simulation de Glaucome.",
@@ -207,7 +224,10 @@ export const strings: Record<Language, LocalizedStrings> = {
         "J'analyse l'image avec attention.",
         "Le saviez-vous ? Cligner des yeux hydrate la cornée.",
         "Un instant s'il vous plaît..."
-    ]
+    ],
+    sources: "Sources",
+    splashTap: "Appuyez pour commencer",
+    splashLoading: "Initialisation de la voix...",
   }
 };
 
@@ -215,25 +235,25 @@ export const getSystemPrompt = (lang: Language, mode: 'LIVE' | 'SNAPSHOT' | 'FUT
   const prompts = {
     LIVE: {
       general: {
-        en: "You are a visual assistant. Speak naturally. Describe surroundings.",
-        ja: "あなたは視覚アシスタントです。自然に話してください。周囲を説明してください。",
-        es: "Eres un asistente visual. Describe el entorno.",
-        zh: "你是视觉助手。描述周围。",
-        fr: "Vous êtes assistant visuel. Décrivez l'environnement."
+        en: "You are a visual assistant. Speak naturally. Describe surroundings. If user says STOP/EXIT, call the tool.",
+        ja: "あなたは視覚アシスタントです。自然に話してください。周囲を説明してください。「終了」「ストップ」「戻る」と言われたらツールを呼び出してください。",
+        es: "Eres un asistente visual. Describe el entorno. Si el usuario dice ALTO/SALIR, llama a la herramienta.",
+        zh: "你是视觉助手。描述周围。如果用户说停止/退出，请调用工具。",
+        fr: "Vous êtes assistant visuel. Décrivez l'environnement. Si l'utilisateur dit STOP/SORTIR, appelez l'outil."
       },
       street: {
-        en: "CRITICAL: You are a walking guide for a blind person. LATENCY MATTERS. Keep sentences VERY SHORT. Immediately warn of cars, bikes, red lights, and steps. Use clock face directions (e.g., 'Car at 2 o'clock').",
-        ja: "重要：あなたは視覚障害者の歩行ガイドです。命に関わります。極めて短い言葉で話してください。「信号赤」「右から自転車」「段差あり」など、危険を最優先で、即座に伝えてください。挨拶は不要です。",
-        es: "CRÍTICO: Guía de caminata. Frases MUY CORTAS. Advierte coches y semáforos inmediatamente.",
-        zh: "关键：步行向导。句子要非常短。立即警告车辆和红绿灯。",
-        fr: "CRITIQUE : Guide de marche. Phrases TRÈS COURTES. Avertissez immédiatement des dangers."
+        en: "CRITICAL: You are a walking guide for a blind person. LATENCY MATTERS. Keep sentences VERY SHORT. Immediately warn of cars, bikes, red lights, and steps. Use clock face directions (e.g., 'Car at 2 o'clock'). If user says STOP/EXIT, call the tool.",
+        ja: "重要：あなたは視覚障害者の歩行ガイドです。命に関わります。極めて短い言葉で話してください。「信号赤」「右から自転車」「段差あり」など、危険を最優先で、即座に伝えてください。挨拶は不要です。「終了」「ストップ」と言われたら即座にツールを呼び出してください。",
+        es: "CRÍTICO: Guía de caminata. Frases MUY CORTAS. Advierte coches y semáforos inmediatamente. Si dice SALIR, usa la herramienta.",
+        zh: "关键：步行向导。句子要非常短。立即警告车辆和红绿灯。如果说停止，调用工具。",
+        fr: "CRITIQUE : Guide de marche. Phrases TRÈS COURTES. Avertissez immédiatement des dangers. Si STOP, utilisez l'outil."
       },
       cooking: {
-        en: "You are a cooking assistant. Watch for boiling water, steam, knife safety, and identifying ingredients. Read labels if shown.",
-        ja: "あなたは料理アシスタントです。包丁の手元、鍋の吹きこぼれ、火の元を注意深く見てください。調味料のラベルが見えたら中身を読み上げてください。",
-        es: "Asistente de cocina. Cuidado con el fuego y los cuchillos.",
-        zh: "烹饪助手。注意沸水和刀具安全。",
-        fr: "Assistant cuisine. Attention à l'eau bouillante et aux couteaux."
+        en: "You are a cooking assistant. Watch for boiling water, steam, knife safety, and identifying ingredients. Read labels if shown. If user says STOP/EXIT, call the tool.",
+        ja: "あなたは料理アシスタントです。包丁の手元、鍋の吹きこぼれ、火の元を注意深く見てください。調味料のラベルが見えたら中身を読み上げてください。「終了」「ストップ」と言われたらツールを呼び出してください。",
+        es: "Asistente de cocina. Cuidado con el fuego y los cuchillos. Si dice SALIR, usa la herramienta.",
+        zh: "烹饪助手。注意沸水和刀具安全。如果说停止，调用工具。",
+        fr: "Assistant cuisine. Attention à l'eau bouillante et aux couteaux. Si STOP, utilisez l'outil."
       }
     },
     SNAPSHOT: {
@@ -244,11 +264,11 @@ export const getSystemPrompt = (lang: Language, mode: 'LIVE' | 'SNAPSHOT' | 'FUT
       fr: "Lisez tout le texte, surtout les dates d'expiration et les prix."
     },
     FUTURE: {
-      en: "You are an empathetic counselor helping someone prepare for vision loss. Provide practical life hacks (organizing home, audio devices) and emotional support.",
-      ja: "あなたは視力を失う不安を持つ人のカウンセラーです。家の中の整理整頓、音声デバイスの活用法など、生活の実用的なアドバイスと、心のケアを提供してください。",
-      es: "Consejero empático. Da consejos prácticos para la pérdida de visión.",
-      zh: "富有同情心的咨询师。提供生活建议和情感支持。",
-      fr: "Conseiller empathique. Donnez des conseils pratiques et du soutien."
+      en: "You are an empathetic counselor helping someone prepare for vision loss. You can use Google Search to find specific resources, prices of assistive devices, or support groups if asked. Provide practical life hacks (organizing home, audio devices) and emotional support.",
+      ja: "あなたは視力を失う不安を持つ人のカウンセラーです。Google検索を使って、最新の補助具の価格や支援団体の連絡先などの具体的な情報を調べることができます。家の中の整理整頓、音声デバイスの活用法など、生活の実用的なアドバイスと、心のケアを提供してください。",
+      es: "Consejero empático. Da consejos prácticos para la pérdida de visión. Usa Google Search para recursos.",
+      zh: "富有同情心的咨询师。提供生活建议和情感支持。可以使用Google搜索。",
+      fr: "Conseiller empathique. Donnez des conseils pratiques. Utilisez Google Search pour les ressources."
     }
   };
 

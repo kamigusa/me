@@ -7,6 +7,7 @@ import AudioPlayer from './components/AudioPlayer';
 import GlaucomaSimulator from './components/GlaucomaSimulator';
 import VoiceMenu from './components/VoiceMenu';
 import Onboarding from './components/Onboarding';
+import SplashScreen from './components/SplashScreen';
 import { AppMode, UserSettings, LiveModeVariant } from './types';
 import { useGeminiTTS } from './hooks/useGeminiTTS';
 import { strings } from './utils/localization';
@@ -18,6 +19,7 @@ const App: React.FC = () => {
   const [currentMode, setCurrentMode] = useState<AppMode | null>(null);
   const [liveVariant, setLiveVariant] = useState<LiveModeVariant>('general');
   const [settings, setSettings] = useState<UserSettings | null>(null);
+  const [hasInteracted, setHasInteracted] = useState(false);
   const { speak, stop } = useGeminiTTS(API_KEY);
 
   useEffect(() => {
@@ -39,6 +41,15 @@ const App: React.FC = () => {
   const handleModeSelect = (mode: AppMode, variant: LiveModeVariant = 'general') => {
       setLiveVariant(variant);
       setCurrentMode(mode);
+  };
+
+  const handleBack = () => {
+    stop();
+    setCurrentMode(AppMode.HOME);
+  };
+
+  const handleSplashStart = () => {
+      setHasInteracted(true);
   };
 
   useEffect(() => {
@@ -72,6 +83,11 @@ const App: React.FC = () => {
     );
   }
 
+  // Show Splash Screen first to unlock audio context
+  if (!hasInteracted) {
+      return <SplashScreen onStart={handleSplashStart} language={settings?.language || 'en'} />;
+  }
+
   if (currentMode === null) return null;
 
   const renderContent = () => {
@@ -83,7 +99,7 @@ const App: React.FC = () => {
 
     switch (currentMode) {
       case AppMode.LIVE_ASSIST:
-        return <LiveVisualAssistant apiKey={API_KEY} speak={speak} stopTTS={stop} language={lang} modeVariant={liveVariant} />;
+        return <LiveVisualAssistant apiKey={API_KEY} speak={speak} stopTTS={stop} language={lang} modeVariant={liveVariant} onBack={handleBack} />;
       case AppMode.SNAPSHOT_READ:
         return <SnapshotReader apiKey={API_KEY} speak={speak} stopSpeak={stop} language={lang} />;
       case AppMode.FUTURE_PREP:
@@ -91,7 +107,7 @@ const App: React.FC = () => {
       case AppMode.AUDIO_PLAYER:
         return <AudioPlayer language={lang} speak={speak} />;
       case AppMode.GLAUCOMA_SIM:
-        return <GlaucomaSimulator language={lang} speak={speak} stopTTS={stop} />;
+        return <GlaucomaSimulator apiKey={API_KEY} language={lang} speak={speak} stopTTS={stop} />;
       default:
         return <VoiceMenu onSelect={handleModeSelect} apiKey={API_KEY} speak={speak} language={lang} />;
     }
@@ -102,10 +118,7 @@ const App: React.FC = () => {
       {currentMode !== AppMode.HOME && currentMode !== AppMode.ONBOARDING && (
         <header className="h-16 bg-eye-black border-b border-eye-gray flex items-center justify-between px-4 shrink-0 z-50">
           <button
-            onClick={() => {
-              stop();
-              setCurrentMode(AppMode.HOME);
-            }}
+            onClick={handleBack}
             className="text-eye-yellow font-bold text-lg border-2 border-eye-yellow rounded-lg px-6 py-2 active:bg-eye-yellow active:text-black transition-colors"
           >
             ← {settings ? strings[settings.language].back : 'Back'}

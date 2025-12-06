@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Eye, Mic, Activity } from 'lucide-react';
+import { Eye, Mic, Activity, Loader2 } from 'lucide-react';
 import { GoogleGenAI } from '@google/genai';
 import { AppMode, Language, LiveModeVariant } from '../types';
 import { blobToBase64 } from '../utils/audioUtils';
 import { strings } from '../utils/localization';
+import { createSonarLoop } from '../utils/soundEffects';
 
 interface VoiceMenuProps {
   onSelect: (mode: AppMode, variant?: LiveModeVariant) => void;
@@ -15,6 +16,7 @@ interface VoiceMenuProps {
 const VoiceMenu: React.FC<VoiceMenuProps> = ({ onSelect, apiKey, speak, language }) => {
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isBooting, setIsBooting] = useState(true);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const hasSpokenIntro = useRef(false);
@@ -39,8 +41,17 @@ const VoiceMenu: React.FC<VoiceMenuProps> = ({ onSelect, apiKey, speak, language
 
   useEffect(() => {
     if (!hasSpokenIntro.current) {
-      speak(strings[language].homeIntro);
       hasSpokenIntro.current = true;
+      
+      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const stopSonar = createSonarLoop(ctx);
+
+      speak(strings[language].homeIntro).then(() => {
+          stopSonar();
+          setIsBooting(false);
+      });
+    } else {
+        setIsBooting(false);
     }
     
     const handleContext = (e: Event) => e.preventDefault();
@@ -141,7 +152,7 @@ const VoiceMenu: React.FC<VoiceMenuProps> = ({ onSelect, apiKey, speak, language
       }
       lastTapRef.current = now;
       
-      startRecording();
+      if (!isBooting) startRecording();
   };
 
   const handleTouchEnd = (e: React.TouchEvent | React.MouseEvent) => {
@@ -158,7 +169,15 @@ const VoiceMenu: React.FC<VoiceMenuProps> = ({ onSelect, apiKey, speak, language
         onPointerLeave={() => isRecording && stopRecordingAndAnalyze()}
     >
         <div className={`transition-all duration-200 ${isRecording ? 'scale-110' : 'scale-100'}`}>
-            {isProcessing ? (
+            {isBooting ? (
+                <div className="flex flex-col items-center gap-8">
+                     <div className="relative">
+                        <div className="absolute inset-0 bg-eye-yellow rounded-full animate-ping opacity-30"></div>
+                        <Loader2 size={120} className="text-eye-yellow animate-spin relative z-10" />
+                     </div>
+                     <p className="text-eye-yellow animate-pulse font-bold">{strings[language].splashLoading}</p>
+                </div>
+            ) : isProcessing ? (
                 <Activity size={120} className="text-eye-yellow animate-spin" />
             ) : isRecording ? (
                 <div className="relative">

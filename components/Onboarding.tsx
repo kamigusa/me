@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, CheckCircle } from 'lucide-react';
+import { Mic, CheckCircle, Loader2 } from 'lucide-react';
 import { GoogleGenAI, Type } from '@google/genai';
 import { blobToBase64 } from '../utils/audioUtils';
+import { createSonarLoop } from '../utils/soundEffects';
 import { Language, UserSettings } from '../types';
+import { strings } from '../utils/localization';
 
 interface OnboardingProps {
   apiKey: string;
@@ -11,21 +13,34 @@ interface OnboardingProps {
 }
 
 const Onboarding: React.FC<OnboardingProps> = ({ apiKey, speak, onComplete }) => {
-  const [step, setStep] = useState<'intro' | 'listening' | 'processing' | 'confirmed'>('intro');
+  const [step, setStep] = useState<'booting' | 'intro' | 'listening' | 'processing' | 'confirmed'>('booting');
   const [detectedLang, setDetectedLang] = useState<Language>('en');
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const hasStarted = useRef(false);
 
-  // Initial greeting
+  // Initial greeting sequence
   useEffect(() => {
     if (!hasStarted.current) {
       hasStarted.current = true;
-      // Speak in English first, but maybe a mix or just English as requested default
-      speak("Welcome to Eye. I will help you see. First, please tell me, what language do you speak?");
-      setTimeout(() => {
-        startListening();
-      }, 4000); // Wait for intro to finish roughly
+      
+      // Start waiting sound
+      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const stopSonar = createSonarLoop(ctx);
+
+      const introText = "Welcome to Eye. I will help you see. First, please tell me, what language do you speak?";
+      
+      // Fetch TTS
+      speak(introText).then(() => {
+         // This promise resolves when generation is done and audio STARTS playing
+         stopSonar();
+         setStep('intro');
+         
+         // Start listening after intro speech roughly ends
+         setTimeout(() => {
+             if (step !== 'confirmed') startListening();
+         }, 5000);
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -122,10 +137,20 @@ const Onboarding: React.FC<OnboardingProps> = ({ apiKey, speak, onComplete }) =>
 
   return (
     <div 
-        onClick={() => step === 'intro' && startListening()}
+        onClick={() => (step === 'intro' || step === 'booting') && startListening()}
         className="h-full w-full flex flex-col items-center justify-center bg-eye-black text-white p-8 text-center"
     >
-        {step === 'listening' ? (
+        {step === 'booting' ? (
+            <div className="flex flex-col items-center">
+                <div className="relative">
+                    <div className="absolute inset-0 bg-eye-blue rounded-full animate-ping opacity-50"></div>
+                    <div className="bg-black border-4 border-eye-blue rounded-full p-8 relative z-10">
+                        <Loader2 size={80} className="text-eye-blue animate-spin" />
+                    </div>
+                </div>
+                <h2 className="text-2xl font-bold mt-8 text-eye-blue animate-pulse">Initializing Voice...</h2>
+            </div>
+        ) : step === 'listening' ? (
             <div className="animate-pulse">
                 <Mic size={80} className="text-red-500 mb-4 mx-auto" />
                 <h2 className="text-2xl font-bold">Listening...</h2>
